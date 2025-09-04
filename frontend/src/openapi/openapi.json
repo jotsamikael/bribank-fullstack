@@ -1,0 +1,2742 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/api/user": {
+      "get": {
+        "description": "Retrieve all user accounts. Admin can access all users (OPERATOR and USER), operator can only access USERs.",
+        "operationId": "UserController_getAllOperators",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "email",
+            "required": false,
+            "in": "query",
+            "description": "Email of user",
+            "schema": {
+              "example": "john.doe@example.com",
+              "type": "string"
+            }
+          },
+          {
+            "name": "phone",
+            "required": false,
+            "in": "query",
+            "description": "Phone of user",
+            "schema": {
+              "example": "697942923",
+              "type": "string"
+            }
+          },
+          {
+            "name": "roleId",
+            "required": false,
+            "in": "query",
+            "description": "Filter by role ID",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "createdDate",
+            "required": false,
+            "in": "query",
+            "description": "Filter by delivery date (ISO 8601)",
+            "schema": {
+              "example": "2024-01-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderBy",
+            "required": false,
+            "in": "query",
+            "description": "Sort order (field:direction)",
+            "schema": {
+              "example": "createdAt:desc",
+              "type": "string",
+              "enum": [
+                "createdAt:asc",
+                "createdAt:desc",
+                "deliveryDate:asc",
+                "deliveryDate:desc",
+                "pricePerKg:asc",
+                "pricePerKg:desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaginatedUserResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin or operator access required"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all users",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/create-staff": {
+      "post": {
+        "description": "Create a new staff member account. Admin access required.",
+        "operationId": "UserController_createStaff",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Staff member created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create staff member",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/update-staff/{idUser}": {
+      "post": {
+        "description": "Update an existing staff member account. Admin access required.",
+        "operationId": "UserController_updateStaff",
+        "parameters": [
+          {
+            "name": "idUser",
+            "required": true,
+            "in": "path",
+            "description": "Staff member ID to update",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Staff member updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Staff member not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update staff member",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/profile": {
+      "get": {
+        "description": "Retrieve the comprehensive profile of the currently authenticated user with all relations and counts",
+        "operationId": "UserController_getProfile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Profile fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserProfileResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "404": {
+            "description": "User profile not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current user profile",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/update-profile": {
+      "put": {
+        "description": "Update the profile of the currently authenticated user",
+        "operationId": "UserController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Profile updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update current user profile",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/update-phone": {
+      "put": {
+        "description": "Update the phone number of the currently authenticated user",
+        "operationId": "UserController_updatePhoneNumber",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePhoneDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Phone number updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update phone number",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/{id}/toggle-activation": {
+      "patch": {
+        "description": "Toggle the activation status of an existing staff member account. Admin access required.",
+        "operationId": "UserController_toggleStaffActivation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Staff member ID to toggle activation status",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ToggleActivationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Staff member activation status toggled successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Staff member not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Toggle staff member activation status",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/user/delete-staff/{id}": {
+      "delete": {
+        "description": "Delete an existing staff member account. Admin access required.",
+        "operationId": "UserController_deleteStaff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Staff member ID to delete",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Staff member deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "Staff member not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete staff member",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/api/role": {
+      "post": {
+        "operationId": "RoleController_createUserRole",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User role created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Create a user role",
+        "tags": [
+          "role"
+        ]
+      },
+      "get": {
+        "operationId": "RoleController_getAllRoles",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "code",
+            "required": true,
+            "in": "query",
+            "description": "Code of the role",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 100,
+              "example": "USER",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Roles fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all roles",
+        "tags": [
+          "role"
+        ]
+      }
+    },
+    "/api/role/{id}": {
+      "put": {
+        "operationId": "RoleController_updateRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserRoleDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User role updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRoleEntity"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Update a user role",
+        "tags": [
+          "role"
+        ]
+      },
+      "delete": {
+        "operationId": "RoleController_removeRole",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User role deleted successfully"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Delete a user role",
+        "tags": [
+          "role"
+        ]
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        },
+        "summary": "Login user",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "operationId": "AuthController_getCurrentUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user information"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get current user information",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh-token": {
+      "post": {
+        "operationId": "AuthController_refreshToken",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Token refreshed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RefreshTokenResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid refresh token"
+          }
+        },
+        "summary": "Refresh access token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth-device/health": {
+      "get": {
+        "description": "Check server connectivity and basic status for mobile devices",
+        "operationId": "AuthDeviceController_checkHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Server is healthy and responding",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "example": "ok"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "example": "2024-01-15T10:30:00Z"
+                    },
+                    "uptime": {
+                      "type": "number",
+                      "example": 3600
+                    },
+                    "version": {
+                      "type": "string",
+                      "example": "1.0.0"
+                    },
+                    "environment": {
+                      "type": "string",
+                      "example": "production"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Server is unhealthy"
+          }
+        },
+        "summary": "Server health check",
+        "tags": [
+          "device"
+        ]
+      }
+    },
+    "/api/file-upload": {
+      "get": {
+        "operationId": "FileUploadController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FileUpload"
+        ]
+      }
+    },
+    "/api/file-upload/{id}": {
+      "delete": {
+        "operationId": "FileUploadController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "FileUpload"
+        ]
+      }
+    },
+    "/api/enrolments/batch-sync": {
+      "post": {
+        "description": "Sync multiple pending enrolments with files from Android devices",
+        "operationId": "EnrolmentController_batchSync",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enrolmentsData": {
+                    "type": "string",
+                    "description": "JSON array of enrollment data",
+                    "example": "[{\"localId\":123,\"firstName\":\"John\",\"lastName\":\"Doe\",...}]"
+                  },
+                  "selfieFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Selfie files for enrolments"
+                  },
+                  "idFrontFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "ID front files for enrolments"
+                  },
+                  "idBackFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "ID back files for enrolments"
+                  },
+                  "signedContractFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "binary"
+                    },
+                    "description": "Signed contract files for enrolments"
+                  }
+                },
+                "required": [
+                  "enrolmentsData"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enrolments synced successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchSyncResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Sync multiple enrolments with files",
+        "tags": [
+          "enrolments"
+        ]
+      }
+    },
+    "/api/enrolments": {
+      "get": {
+        "description": "Retrieve all enrolments. Admin can access all enrolments",
+        "operationId": "EnrolmentController_getAllEnrolments",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "uniqueIdentifierNumber",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by unique identifier number",
+            "schema": {
+              "example": "PUI12345678901",
+              "type": "string"
+            }
+          },
+          {
+            "name": "dateOfBirth",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by date of birth",
+            "schema": {
+              "example": "1990-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by status",
+            "schema": {
+              "example": "PENDING_VERIFICATION",
+              "type": "string",
+              "enum": [
+                "PENDING_VERIFICATION",
+                "REJECTED",
+                "APPROVED"
+              ]
+            }
+          },
+          {
+            "name": "governmentIdType",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by government id type",
+            "schema": {
+              "example": "NATIONAL_ID",
+              "type": "string",
+              "enum": [
+                "NATIONAL_ID",
+                "PASSPORT",
+                "RECEIPT"
+              ]
+            }
+          },
+          {
+            "name": "gender",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by gender",
+            "schema": {
+              "example": "MALE",
+              "type": "string",
+              "enum": [
+                "MALE",
+                "FEMALE",
+                "OTHER"
+              ]
+            }
+          },
+          {
+            "name": "phoneNumber",
+            "required": false,
+            "in": "query",
+            "description": "Filter users by phone number",
+            "schema": {
+              "example": "+237692345678",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdDate",
+            "required": false,
+            "in": "query",
+            "description": "Filter by delivery date (ISO 8601)",
+            "schema": {
+              "example": "2024-01-01T00:00:00Z",
+              "type": "string"
+            }
+          },
+          {
+            "name": "orderBy",
+            "required": false,
+            "in": "query",
+            "description": "Sort order (field:direction)",
+            "schema": {
+              "example": "createdAt:desc",
+              "type": "string",
+              "enum": [
+                "createdAt:asc",
+                "createdAt:desc",
+                "deliveryDate:asc",
+                "deliveryDate:desc",
+                "pricePerKg:asc",
+                "pricePerKg:desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Users fetched successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PaginatedEnrolmentResponseDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin or operator access required"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          },
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Get all enrolments",
+        "tags": [
+          "enrolments"
+        ]
+      }
+    },
+    "/api/enrolments/verify-user/{id}": {
+      "post": {
+        "operationId": "EnrolmentController_verifyUserAccount",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "description": "Verify user account",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyEnrolmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User verified successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VerifyEnrolementResponseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - Admin access required"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "security": [
+          {
+            "JWT-auth": []
+          },
+          {
+            "JWT-auth": []
+          }
+        ],
+        "summary": "Verify user account (Admin only)",
+        "tags": [
+          "enrolments"
+        ]
+      }
+    },
+    "/api/devices": {
+      "post": {
+        "description": "Register a new device for bank employee enrollment operations",
+        "operationId": "DeviceController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Device created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateDeviceResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - validation failed"
+          },
+          "409": {
+            "description": "Device already exists"
+          }
+        },
+        "summary": "Create a new device",
+        "tags": [
+          "devices"
+        ]
+      },
+      "get": {
+        "description": "Retrieve paginated list of all devices",
+        "operationId": "DeviceController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number for pagination",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of items per page",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 10,
+              "example": 10,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Devices retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/DeviceResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "currentPage": {
+                          "type": "number"
+                        },
+                        "itemsPerPage": {
+                          "type": "number"
+                        },
+                        "totalItems": {
+                          "type": "number"
+                        },
+                        "totalPages": {
+                          "type": "number"
+                        },
+                        "hasPreviousPage": {
+                          "type": "boolean"
+                        },
+                        "hasNextPage": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get all devices",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/devices/{id}": {
+      "get": {
+        "description": "Retrieve a specific device by its ID",
+        "operationId": "DeviceController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Device ID",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device not found"
+          }
+        },
+        "summary": "Get device by ID",
+        "tags": [
+          "devices"
+        ]
+      },
+      "patch": {
+        "description": "Update device information and configuration",
+        "operationId": "DeviceController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Device ID",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDeviceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Device updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device not found"
+          },
+          "409": {
+            "description": "Device conflict"
+          }
+        },
+        "summary": "Update device",
+        "tags": [
+          "devices"
+        ]
+      },
+      "delete": {
+        "description": "Remove a device from the system (Admin only)",
+        "operationId": "DeviceController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Device ID",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device deleted successfully"
+          },
+          "404": {
+            "description": "Device not found"
+          }
+        },
+        "summary": "Delete device",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/devices/app/{appId}": {
+      "get": {
+        "description": "Retrieve a device by its app ID (for mobile app health checks)",
+        "operationId": "DeviceController_findByAppId",
+        "parameters": [
+          {
+            "name": "appId",
+            "required": true,
+            "in": "path",
+            "description": "Device app ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device not found"
+          }
+        },
+        "summary": "Get device by app ID",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/devices/{id}/assign/{userId}": {
+      "post": {
+        "description": "Assign a device to a specific bank employee",
+        "operationId": "DeviceController_assignDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Device ID",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "description": "User ID to assign",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device assigned successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device or user not found"
+          }
+        },
+        "summary": "Assign device to user",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/devices/{id}/unassign": {
+      "post": {
+        "description": "Remove device assignment from current user",
+        "operationId": "DeviceController_unassignDevice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Device ID",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Device unassigned successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Device not found"
+          }
+        },
+        "summary": "Unassign device",
+        "tags": [
+          "devices"
+        ]
+      }
+    },
+    "/api/devices/status/{status}": {
+      "get": {
+        "description": "Retrieve all devices with a specific status",
+        "operationId": "DeviceController_getDevicesByStatus",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "path",
+            "description": "Device status",
+            "schema": {
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "SUSPENDED",
+                "MAINTENANCE"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Devices retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DeviceResponseDto"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Get devices by status",
+        "tags": [
+          "devices"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Bribank API",
+    "description": "API documentation for Bribank platform -",
+    "version": "1.0",
+    "contact": {
+
+    }
+  },
+  "tags": [
+    {
+      "name": "auth",
+      "description": "Authentication endpoints"
+    },
+    {
+      "name": "auth",
+      "description": "Authentication endpoints"
+    },
+    {
+      "name": "users",
+      "description": "User management endpoints"
+    },
+    {
+      "name": "devices",
+      "description": "Device declaration endpoints"
+    },
+    {
+      "name": "enrolments",
+      "description": "Enrolment declaration endpoints"
+    }
+  ],
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Development server"
+    },
+    {
+      "url": "https://your-production-domain.com",
+      "description": "Production server"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "JWT-auth": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http",
+        "name": "JWT",
+        "description": "Enter JWT token",
+        "in": "header"
+      }
+    },
+    "schemas": {
+      "UserRoleResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Administrator"
+          },
+          "code": {
+            "type": "string",
+            "example": "ADMIN"
+          },
+          "description": {
+            "type": "string",
+            "example": "Administers GoHappyGo platform"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "description"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+1234567890"
+          },
+          "username": {
+            "type": "string",
+            "example": "john_doe"
+          },
+          "profilePictureUrl": {
+            "type": "string",
+            "example": "https://example.com/profile.jpg"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRoleResponseDto"
+          },
+          "isDeactivated": {
+            "type": "boolean",
+            "example": false
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "username",
+          "profilePictureUrl",
+          "role",
+          "isDeactivated",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginatedUserResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 100
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "First name",
+            "example": "John",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name",
+            "example": "Doe",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "john.doe@example.com",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Phone number",
+            "example": "+1234567890",
+            "minLength": 1,
+            "maxLength": 15
+          },
+          "profilePicture": {
+            "type": "string",
+            "description": "Profile picture",
+            "example": "https://example.com/profile.jpg",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "roleId": {
+            "type": "number",
+            "description": "Role id",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phoneNumber",
+          "profilePicture",
+          "roleId"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string",
+            "description": "First name",
+            "example": "John",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "lastName": {
+            "type": "string",
+            "description": "Last name",
+            "example": "Doe",
+            "minLength": 2,
+            "maxLength": 40
+          },
+          "email": {
+            "type": "string",
+            "description": "Email",
+            "example": "john.doe@example.com",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "phoneNumber": {
+            "type": "string",
+            "description": "Phone number",
+            "example": "+1234567890",
+            "minLength": 1,
+            "maxLength": 15
+          },
+          "password": {
+            "type": "string",
+            "description": "Password",
+            "example": "password123",
+            "minLength": 6,
+            "maxLength": 32
+          },
+          "profilePicture": {
+            "type": "string",
+            "description": "Profile picture",
+            "example": "https://example.com/profile.jpg",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "roleId": {
+            "type": "number",
+            "description": "Role id",
+            "example": 1,
+            "minLength": 1,
+            "maxLength": 10
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName",
+          "email",
+          "phoneNumber",
+          "password",
+          "profilePicture",
+          "roleId"
+        ]
+      },
+      "UploadedFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "originalName": {
+            "type": "string",
+            "example": "selfie.jpg"
+          },
+          "url": {
+            "type": "string",
+            "example": "https://cloudinary.com/selfie.jpg"
+          },
+          "purpose": {
+            "type": "string",
+            "example": "SELFIE"
+          },
+          "uploadedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "originalName",
+          "url",
+          "purpose",
+          "uploadedAt"
+        ]
+      },
+      "UserProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@example.com"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+1234567890"
+          },
+          "username": {
+            "type": "string",
+            "example": "john_doe"
+          },
+          "profilePictureUrl": {
+            "type": "string",
+            "example": "https://example.com/profile.jpg"
+          },
+          "isPhoneVerified": {
+            "type": "boolean",
+            "example": false
+          },
+          "isVerified": {
+            "type": "boolean",
+            "example": false
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRoleResponseDto"
+          },
+          "files": {
+            "description": "User's uploaded files",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UploadedFileResponseDto"
+            }
+          },
+          "demandsCount": {
+            "type": "number",
+            "example": 5,
+            "description": "Total number of demands"
+          },
+          "travelsCount": {
+            "type": "number",
+            "example": 3,
+            "description": "Total number of travels"
+          },
+          "messagesSentCount": {
+            "type": "number",
+            "example": 10,
+            "description": "Total number of messages sent"
+          },
+          "messagesReceivedCount": {
+            "type": "number",
+            "example": 8,
+            "description": "Total number of messages received"
+          },
+          "requestsCount": {
+            "type": "number",
+            "example": 2,
+            "description": "Total number of requests"
+          }
+        },
+        "required": [
+          "id",
+          "email",
+          "firstName",
+          "lastName",
+          "phone",
+          "username",
+          "profilePictureUrl",
+          "isPhoneVerified",
+          "isVerified",
+          "createdAt",
+          "updatedAt",
+          "role",
+          "files",
+          "demandsCount",
+          "travelsCount",
+          "messagesSentCount",
+          "messagesReceivedCount",
+          "requestsCount"
+        ]
+      },
+      "UpdatePhoneDto": {
+        "type": "object",
+        "properties": {
+          "oldPhoneNumber": {
+            "type": "string",
+            "description": "Old phone number",
+            "example": "+1234567890",
+            "minLength": 1,
+            "maxLength": 15
+          },
+          "newPhoneNumber": {
+            "type": "string",
+            "description": "New phone number",
+            "example": "+1234567890",
+            "minLength": 1,
+            "maxLength": 15
+          }
+        },
+        "required": [
+          "oldPhoneNumber",
+          "newPhoneNumber"
+        ]
+      },
+      "ToggleActivationDto": {
+        "type": "object",
+        "properties": {
+          "isDeactivated": {
+            "type": "boolean",
+            "description": "Whether to deactivate (true) or activate (false) the staff member",
+            "example": true
+          }
+        },
+        "required": [
+          "isDeactivated"
+        ]
+      },
+      "CreateUserRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the role",
+            "example": "User",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "code": {
+            "type": "string",
+            "description": "Code of the role",
+            "example": "USER",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the role",
+            "example": "This is a description",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "description"
+        ]
+      },
+      "UserRoleEntity": {
+        "type": "object",
+        "properties": {
+
+        }
+      },
+      "UpdateUserRoleDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Name of the role",
+            "example": "User",
+            "minLength": 1,
+            "maxLength": 50
+          },
+          "code": {
+            "type": "string",
+            "description": "Code of the role",
+            "example": "USER",
+            "minLength": 1,
+            "maxLength": 30
+          },
+          "description": {
+            "type": "string",
+            "description": "Description of the role",
+            "example": "This is a description",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name",
+          "code",
+          "description"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "description": "User email address",
+            "example": "admin@gohappygo.com"
+          },
+          "password": {
+            "type": "string",
+            "description": "User password",
+            "example": "password123",
+            "minLength": 6,
+            "maxLength": 16
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginResponseDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/UserResponseDto"
+          },
+          "access_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          },
+          "refresh_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        },
+        "required": [
+          "user",
+          "access_token",
+          "refresh_token"
+        ]
+      },
+      "RefreshTokenResponseDto": {
+        "type": "object",
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        },
+        "required": [
+          "access_token"
+        ]
+      },
+      "FileUrlsDto": {
+        "type": "object",
+        "properties": {
+          "selfie": {
+            "type": "string",
+            "example": "https://res.cloudinary.com/..."
+          },
+          "idFront": {
+            "type": "string",
+            "example": "https://res.cloudinary.com/..."
+          },
+          "idBack": {
+            "type": "string",
+            "example": "https://res.cloudinary.com/..."
+          },
+          "signedContract": {
+            "type": "string",
+            "example": "https://res.cloudinary.com/..."
+          }
+        }
+      },
+      "EnrolmentSyncResultDto": {
+        "type": "object",
+        "properties": {
+          "localId": {
+            "type": "number",
+            "example": 123
+          },
+          "serverId": {
+            "type": "string",
+            "example": "uuid-here"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SYNCED",
+              "FAILED"
+            ],
+            "example": "SYNCED"
+          },
+          "message": {
+            "type": "string",
+            "example": "Enrolment synced successfully"
+          },
+          "failureReason": {
+            "type": "string",
+            "enum": [
+              "NETWORK_ERROR",
+              "FILE_UPLOAD_FAILED",
+              "SERVER_ERROR",
+              "TIMEOUT_ERROR",
+              "DUPLICATE_PHONE",
+              "DUPLICATE_UIN",
+              "INVALID_DATA",
+              "MISSING_REQUIRED_FIELDS",
+              "UNAUTHORIZED",
+              "TOKEN_EXPIRED"
+            ]
+          },
+          "canRetry": {
+            "type": "boolean",
+            "example": true
+          },
+          "fileUrls": {
+            "$ref": "#/components/schemas/FileUrlsDto"
+          }
+        },
+        "required": [
+          "localId",
+          "status",
+          "message"
+        ]
+      },
+      "SyncDataDto": {
+        "type": "object",
+        "properties": {
+          "syncedCount": {
+            "type": "number",
+            "example": 5
+          },
+          "failedCount": {
+            "type": "number",
+            "example": 1
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrolmentSyncResultDto"
+            }
+          }
+        },
+        "required": [
+          "syncedCount",
+          "failedCount",
+          "results"
+        ]
+      },
+      "BatchSyncResponseDto": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "message": {
+            "type": "string",
+            "example": "Batch sync completed successfully"
+          },
+          "data": {
+            "$ref": "#/components/schemas/SyncDataDto"
+          }
+        },
+        "required": [
+          "success",
+          "message"
+        ]
+      },
+      "EnrolmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "gender": {
+            "type": "string",
+            "example": "FEMALE"
+          },
+          "phone": {
+            "type": "string",
+            "example": "+2374567890"
+          },
+          "uniqueIdentifierNumber": {
+            "type": "string",
+            "example": "PUI94531752178"
+          },
+          "dateOfBirth": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "residentialAddress": {
+            "type": "string",
+            "example": "Logbaba 2 Poteau"
+          },
+          "governmentIdType": {
+            "type": "string",
+            "example": "FEMALE"
+          },
+          "deviceId": {
+            "type": "string",
+            "example": ""
+          },
+          "localId": {
+            "type": "string",
+            "example": ""
+          },
+          "selfieUrl": {
+            "type": "string",
+            "example": "https://example.com/selfieUrl.jpg"
+          },
+          "idFrontUrl": {
+            "type": "string",
+            "example": "https://example.com/idFrontUrl.jpg"
+          },
+          "idBackUrl": {
+            "type": "string",
+            "example": "https://example.com/idBackUrl.jpg"
+          },
+          "signedContractUrl": {
+            "type": "string",
+            "example": "https://example.com/signedContractUrl.jpg"
+          },
+          "status": {
+            "type": "string",
+            "example": "PENDING_VERIFICATION"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "gender",
+          "phone",
+          "uniqueIdentifierNumber",
+          "dateOfBirth",
+          "residentialAddress",
+          "governmentIdType",
+          "deviceId",
+          "localId",
+          "selfieUrl",
+          "idFrontUrl",
+          "idBackUrl",
+          "signedContractUrl",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PaginatedEnrolmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EnrolmentResponseDto"
+            }
+          },
+          "total": {
+            "type": "number",
+            "example": 100
+          },
+          "page": {
+            "type": "number",
+            "example": 1
+          },
+          "limit": {
+            "type": "number",
+            "example": 10
+          },
+          "totalPages": {
+            "type": "number",
+            "example": 10
+          }
+        },
+        "required": [
+          "data",
+          "total",
+          "page",
+          "limit",
+          "totalPages"
+        ]
+      },
+      "VerifyEnrolmentDto": {
+        "type": "object",
+        "properties": {
+          "approved": {
+            "type": "boolean",
+            "description": "Approval status",
+            "example": true
+          },
+          "reason": {
+            "type": "string",
+            "description": "Reason for approval or rejection",
+            "example": "Valid identification documents provided"
+          }
+        },
+        "required": [
+          "approved"
+        ]
+      },
+      "VerifyEnrolementResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "User verification status updated successfully"
+          },
+          "user": {
+            "example": {
+              "id": 1,
+              "email": "john.doe@example.com",
+              "firstName": "John",
+              "lastName": "Doe",
+              "isVerified": true
+            },
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UserResponseDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "user"
+        ]
+      },
+      "CreateDeviceDto": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string",
+            "description": "App ID for the device",
+            "example": "AID:19129336da3479c3",
+            "minLength": 10,
+            "maxLength": 50
+          },
+          "serialNumber": {
+            "type": "string",
+            "description": "Device serial number",
+            "example": "356528094032141",
+            "minLength": 10,
+            "maxLength": 50
+          },
+          "brand": {
+            "type": "string",
+            "description": "Device brand",
+            "example": "Samsung",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "model": {
+            "type": "string",
+            "description": "Device model",
+            "example": "Galaxy Tab A",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "deviceType": {
+            "type": "string",
+            "description": "Type of device",
+            "enum": [
+              "TABLET",
+              "PHONE",
+              "LAPTOP"
+            ],
+            "example": "TABLET"
+          },
+          "status": {
+            "type": "string",
+            "description": "Device status",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "SUSPENDED",
+              "MAINTENANCE"
+            ],
+            "example": "ACTIVE"
+          },
+          "androidVersion": {
+            "type": "string",
+            "description": "Android version",
+            "example": "13.0"
+          },
+          "appVersion": {
+            "type": "string",
+            "description": "App version",
+            "example": "1.0.0"
+          },
+          "serverHost": {
+            "type": "string",
+            "description": "Server host for remote configuration",
+            "example": "api.bank.com"
+          },
+          "serverPort": {
+            "type": "number",
+            "description": "Server port for remote configuration",
+            "example": 443
+          },
+          "securityKey": {
+            "type": "string",
+            "description": "Security key for device authentication",
+            "example": "sk_live_1234567890abcdef"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region where device is deployed",
+            "example": "North Region"
+          },
+          "assignedToUserId": {
+            "type": "number",
+            "description": "User ID assigned to this device",
+            "example": 1
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional notes about the device",
+            "example": "Deployed in rural area for client enrollment"
+          }
+        },
+        "required": [
+          "appId",
+          "serialNumber",
+          "brand",
+          "model",
+          "deviceType",
+          "status"
+        ]
+      },
+      "DeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "example": 1
+          },
+          "appId": {
+            "type": "string",
+            "example": "AID:19129336da3479c3"
+          },
+          "serialNumber": {
+            "type": "string",
+            "example": "356528094032141"
+          },
+          "brand": {
+            "type": "string",
+            "example": "Samsung"
+          },
+          "model": {
+            "type": "string",
+            "example": "Galaxy Tab A"
+          },
+          "deviceType": {
+            "type": "string",
+            "enum": [
+              "TABLET",
+              "PHONE",
+              "LAPTOP"
+            ],
+            "example": "TABLET"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "SUSPENDED",
+              "MAINTENANCE"
+            ],
+            "example": "ACTIVE"
+          },
+          "androidVersion": {
+            "type": "string",
+            "example": "13.0"
+          },
+          "appVersion": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "lastSyncAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "lastOnlineAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-15T10:30:00Z"
+          },
+          "serverHost": {
+            "type": "string",
+            "example": "api.bank.com"
+          },
+          "serverPort": {
+            "type": "number",
+            "example": 443
+          },
+          "region": {
+            "type": "string",
+            "example": "North Region"
+          },
+          "assignedToUserId": {
+            "type": "number",
+            "example": 1
+          },
+          "notes": {
+            "type": "string",
+            "example": "Deployed in rural area"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-01T00:00:00Z"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string",
+            "example": "2024-01-15T10:30:00Z"
+          }
+        },
+        "required": [
+          "id",
+          "appId",
+          "serialNumber",
+          "brand",
+          "model",
+          "deviceType",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateDeviceResponseDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "Device created successfully"
+          },
+          "device": {
+            "$ref": "#/components/schemas/DeviceResponseDto"
+          }
+        },
+        "required": [
+          "message",
+          "device"
+        ]
+      },
+      "UpdateDeviceDto": {
+        "type": "object",
+        "properties": {
+          "appId": {
+            "type": "string",
+            "description": "App ID for the device",
+            "example": "AID:19129336da3479c3",
+            "minLength": 10,
+            "maxLength": 50
+          },
+          "serialNumber": {
+            "type": "string",
+            "description": "Device serial number",
+            "example": "356528094032141",
+            "minLength": 10,
+            "maxLength": 50
+          },
+          "brand": {
+            "type": "string",
+            "description": "Device brand",
+            "example": "Samsung",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "model": {
+            "type": "string",
+            "description": "Device model",
+            "example": "Galaxy Tab A",
+            "minLength": 2,
+            "maxLength": 50
+          },
+          "deviceType": {
+            "type": "string",
+            "description": "Type of device",
+            "enum": [
+              "TABLET",
+              "PHONE",
+              "LAPTOP"
+            ],
+            "example": "TABLET"
+          },
+          "status": {
+            "type": "string",
+            "description": "Device status",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "SUSPENDED",
+              "MAINTENANCE"
+            ],
+            "example": "ACTIVE"
+          },
+          "androidVersion": {
+            "type": "string",
+            "description": "Android version",
+            "example": "13.0"
+          },
+          "appVersion": {
+            "type": "string",
+            "description": "App version",
+            "example": "1.0.0"
+          },
+          "serverHost": {
+            "type": "string",
+            "description": "Server host for remote configuration",
+            "example": "api.bank.com"
+          },
+          "serverPort": {
+            "type": "number",
+            "description": "Server port for remote configuration",
+            "example": 443
+          },
+          "securityKey": {
+            "type": "string",
+            "description": "Security key for device authentication",
+            "example": "sk_live_1234567890abcdef"
+          },
+          "region": {
+            "type": "string",
+            "description": "Region where device is deployed",
+            "example": "North Region"
+          },
+          "assignedToUserId": {
+            "type": "number",
+            "description": "User ID assigned to this device",
+            "example": 1
+          },
+          "notes": {
+            "type": "string",
+            "description": "Additional notes about the device",
+            "example": "Deployed in rural area for client enrollment"
+          }
+        }
+      }
+    }
+  }
+}
